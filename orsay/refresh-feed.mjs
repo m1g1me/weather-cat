@@ -1,12 +1,18 @@
-import { writeFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 
-const response = await fetch('https://data.komiyoso.com/forecast.json', {
-  redirect: 'error',
-  signal: AbortSignal.timeout(15_000)
-});
-if (!response.ok) throw new Error('Feed returned HTTP ' + response.status);
+async function readForecast() {
+  const input = process.argv[3];
+  if (input) return JSON.parse(await readFile(input, 'utf8'));
 
-const { forecasts, latest } = await response.json();
+  const response = await fetch('https://data.komiyoso.com/forecast.json', {
+    redirect: 'error',
+    signal: AbortSignal.timeout(15_000)
+  });
+  if (!response.ok) throw new Error('Feed returned HTTP ' + response.status);
+  return response.json();
+}
+
+const { forecasts, latest } = await readForecast();
 if (!Array.isArray(forecasts) || !forecasts.length) throw new Error('Forecast is missing');
 
 const output = {

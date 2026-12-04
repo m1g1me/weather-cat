@@ -23,12 +23,21 @@ jobs:
         with:
           node-version: 24
       - name: Prepare public files
+        shell: bash
         run: |
           mkdir -p public/orsay
           cp index.html cat.css cat.js public/
           cp -R widgets public/
           cp orsay/{index.html,mobile.css,app.js,view.js,orsay-crowd.css,orsay-crowd.js,orsay-prediction.js} public/orsay/
-          node orsay/refresh-feed.mjs public/orsay/forecast.json
+      - name: Download and validate the forecast
+        shell: bash
+        run: |
+          feed="$RUNNER_TEMP/orsay-forecast.json"
+          if ! curl --fail --silent --show-error --retry 3 --retry-all-errors --max-time 20 https://data.komiyoso.com/forecast.json -o "$feed"; then
+            echo '::error::Could not download the Orsay forecast feed'
+            exit 1
+          fi
+          node orsay/refresh-feed.mjs public/orsay/forecast.json "$feed"
       - uses: actions/upload-pages-artifact@v3
         with:
           path: public
