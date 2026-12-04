@@ -26,7 +26,7 @@ jobs:
         shell: bash
         run: |
           mkdir -p public/orsay
-          cp index.html cat.css cat.js public/
+          cp index.html cat.css cat.js swipe.js public/
           cp -R widgets public/
           cp orsay/{index.html,mobile.css,app.js,view.js,orsay-crowd.css,orsay-crowd.js,orsay-prediction.js} public/orsay/
       - name: Download and validate the forecast
