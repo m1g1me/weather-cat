@@ -33,8 +33,10 @@ jobs:
         shell: bash
         run: |
           feed="$RUNNER_TEMP/orsay-forecast.json"
-          if ! curl --fail --silent --show-error --retry 3 --retry-all-errors --max-time 20 https://data.komiyoso.com/forecast.json -o "$feed"; then
-            echo '::error::Could not download the Orsay forecast feed'
+          if result=$(curl --fail --silent --show-error --retry 2 --retry-delay 3 --max-time 20 --user-agent 'weather-cat-pages/1.0 (+https://github.com/m1g1me/weather-cat)' --write-out '%{http_code} %{exitcode} %{errormsg}' https://data.komiyoso.com/forecast.json -o "$feed"); then
+            echo "Forecast download: $result"
+          else
+            echo "::error title=Forecast download failed::HTTP status, curl code, detail: $result"
             exit 1
           fi
           node orsay/refresh-feed.mjs public/orsay/forecast.json "$feed"
