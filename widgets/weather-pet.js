@@ -306,7 +306,7 @@ function createWeatherPet({ preview = false } = {}) {
   };
   const idleActions = ['walk', 'yawn', 'gaze'];
   const durations = { walk: 4250, yawn: 1100, gaze: 3000 };
-  let name = localStorage.getItem(key) || '';
+  let name = localStorage.getItem(key) || 'Pris';
   let reaction;
   let reactionStart = 0;
   let previewSeason;
