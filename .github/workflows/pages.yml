@@ -1,0 +1,46 @@
+name: Publish Weather Cat and Orsay
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: '17,47 * * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: weather-cat-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Prepare public files
+        run: |
+          mkdir -p public/orsay
+          cp index.html cat.css cat.js public/
+          cp -R widgets public/
+          cp orsay/{index.html,mobile.css,app.js,view.js,orsay-crowd.css,orsay-crowd.js,orsay-prediction.js} public/orsay/
+          node orsay/refresh-feed.mjs public/orsay/forecast.json
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
